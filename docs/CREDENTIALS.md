@@ -43,6 +43,7 @@
 |---|---|---|---|---|
 | Claude Code | 可变状态 `/state/.claude/`、`/state/.claude.json`；只读托管层 `/etc/claude-code/` | `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_MODEL` 与 `ANTHROPIC_DEFAULT_*_MODEL`、`CLAUDE_CODE_SUBAGENT_MODEL`、`CLAUDE_CODE_AUTO_COMPACT_WINDOW` | 环境变量；技能与策略挂 `/etc/claude-code:ro`（[SKILLS](SKILLS.md)） | S0/S1 |
 | cc-connect | `/state/.cc-connect/`（data-dir、`run/api.sock`）、锁文件 `/agent/.config.toml.lock` | 由 `config.toml` 驱动 | `config.toml` 占位符 | S0 |
+| agentbox-serve | 无状态（监听端口，会话委托给 Claude Code 落 `/state/.claude/`） | `SERVER_TOKEN` / `API_TOKEN`、`A2A_PEERS`、`AGENTBOX_RUNNER=serve` | `config.toml` 占位符或 `env_file` | S0/S1 |
 | git | `/state/.gitconfig`、`/state/.ssh/{config,known_hosts,<key>}` | `GIT_AUTHOR_NAME` 等 | `home/.ssh/<key>` 加 `home/.ssh/config`（`Host` 段写 `IdentityFile ~/.ssh/<key>`、`IdentitiesOnly yes`）；`known_hosts` 只落 state | S1 |
 | gh | `/state/.config/gh/hosts.yml` | `GH_TOKEN`、`GH_HOST` | 环境变量 | S1 |
 | glab | `/state/.config/glab-cli/config.yml` | `GITLAB_TOKEN`、`GITLAB_HOST` | 环境变量 | S1 |

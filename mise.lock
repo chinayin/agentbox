@@ -293,6 +293,21 @@ checksum = "sha256:2026b1ed95f923ca78e7c0cfed61cbbaad913c3607a9ea9943207d96e328f
 url = "https://github.com/chenhg5/cc-connect/releases/download/v1.5.4/cc-connect-v1.5.4-linux-amd64.tar.gz"
 url_api = "https://api.github.com/repos/chenhg5/cc-connect/releases/assets/800074950"
 
+[[tools."github:chinayin/agentbox-serve"]]
+version = "0.1.1"
+backend = "github:chinayin/agentbox-serve"
+specifiers = ["latest"]
+
+[tools."github:chinayin/agentbox-serve"."platforms.linux-arm64"]
+checksum = "sha256:377a9388d509d2c277b70ce37ee35ee4db0710fcff53dc43437c0873e35f75f7"
+url = "https://github.com/chinayin/agentbox-serve/releases/download/v0.1.1/agentbox-serve-v0.1.1-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/chinayin/agentbox-serve/releases/assets/830484657"
+
+[tools."github:chinayin/agentbox-serve"."platforms.linux-x64"]
+checksum = "sha256:041dc32330db875a740235e3ce9c799a9fb369bc916e8946d5b44089e35a04b5"
+url = "https://github.com/chinayin/agentbox-serve/releases/download/v0.1.1/agentbox-serve-v0.1.1-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/chinayin/agentbox-serve/releases/assets/830484662"
+
 [[tools."github:databus23/helm-diff"]]
 version = "3.15.15"
 backend = "github:databus23/helm-diff"

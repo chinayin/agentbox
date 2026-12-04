@@ -63,3 +63,7 @@ locked = true
 [tools."github:chenhg5/cc-connect"]
 version = "latest"
 rename_exe = "cc-connect"
+
+# HTTP/SSE/WebSocket and A2A v1.0 server wrapper for AGENTBOX_RUNNER=serve.
+[tools."github:chinayin/agentbox-serve"]
+version = "latest"

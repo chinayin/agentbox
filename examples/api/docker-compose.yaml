@@ -1,0 +1,37 @@
+# Standalone HTTP/SSE/WebSocket + A2A v1.0 instance template (AGENTBOX_RUNNER=serve).
+# Coexist with a Feishu chat bot in the same trust domain by adding a second service with
+# AGENTBOX_RUNNER=cc-connect and its own state volume (docs/INSTANCES.md).
+x-agentbox: &agentbox
+  image: ghcr.io/chinayin/agentbox:${AGENTBOX_VERSION}
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 30s
+  healthcheck: {test: ["CMD", "curl", "-sf", "http://127.0.0.1:8080/healthz"], interval: 30s, timeout: 5s, start_period: 60s, retries: 3}
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  deploy: {resources: {limits: {pids: 512}}}
+  networks: [agentbox]
+  env_file: [./env]
+  environment: {AGENTBOX_RUNNER: "serve", AGENTBOX_PROFILE: "${AGENTBOX_PROFILE:-global}", TZ: "${TZ:-UTC}"}
+
+services:
+  api:
+    <<: *agentbox
+    container_name: agentbox-api
+    # Bind loopback or stay on the internal agentbox network behind an internal reverse proxy.
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./config.toml:/agent/config.toml:ro
+      - ${WORKSPACES_ROOT:-../../workspaces}/api:/workspace:ro
+      - state:/state
+      - cache:/cache
+      - ./home:/agent/home:ro
+
+volumes:
+  state:
+  cache:
+
+networks:
+  agentbox:
+    external: true
