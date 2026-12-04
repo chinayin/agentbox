@@ -56,9 +56,9 @@
 
 **代理：`NO_PROXY` 要同时写 CIDR 与单 IP。** Go 系工具与 curl（7.86 起）认 CIDR，python requests 与 node 不认。内网目标既写 CIDR 又单列精确 IP。agent 会自己拼代理行，靠两层挡：`config.toml` 的 `[projects.agent.options.env]` 固化 `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`，系统提示里写明"代理已配置，勿自创"。不要放 `/etc/environment`，agent 不是登录会话读不到。
 
-## 6. entrypoint：把挂载投影成运行环境，然后 exec 桥接器
+## 6. entrypoint：把挂载投影成运行环境，然后 exec 运行器
 
-顺序固定四步，全部只读 `:ro` 路径、只写 `/state`，之后 `exec cc-connect`。不重启、不守护（那是编排器的事）。
+顺序固定四步，全部只读 `:ro` 路径、只写 `/state`，之后按 `AGENTBOX_RUNNER`（默认 `cc-connect`，可选 `serve`）`exec cc-connect` 或 `exec agentbox-serve run`。不重启、不守护（那是编排器的事）。
 
 1. **profile 默认值**：`AGENTBOX_PROFILE=cn` 时逐行导出 `/etc/agentbox/profiles/cn.env`，只填未设置的变量。
 2. **前置检查**，失败 `exit 2` 且一次性列全。只有三项，都是 cc-connect 管不到或报不清的：配置文件挂了没、HOME 可写吗、配置里引用的 `${占位符}` 都有值吗。配置结构本身的对错不在这里复刻 cc-connect 的 schema，让它自己报；工具装没装由 smoke 按 lock 逐项验，运行期不再查。

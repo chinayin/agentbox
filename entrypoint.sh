@@ -38,6 +38,7 @@ Mount contract:
 Environment variables:
   AGENTBOX_CONFIG      config file path, default /agent/config.toml
   AGENTBOX_PROFILE     runtime mirror profile (cn); default global means upstream sources
+  AGENTBOX_RUNNER      runtime runner (cc-connect | serve), default cc-connect
   AGENTBOX_PRECHECK    set to 0 to skip the prechecks (debugging only)
 
 Exit codes: 0 success / 1 usage error / 2 precondition not met
@@ -237,8 +238,20 @@ main() {
 	apply_home
 	install_skills
 
-	info "starting cc-connect with config ${CONFIG}"
-	exec cc-connect --config "${CONFIG}" "$@"
+	local runner="${AGENTBOX_RUNNER:-cc-connect}"
+	case "${runner}" in
+		cc-connect)
+			info "starting cc-connect with config ${CONFIG}"
+			exec cc-connect --config "${CONFIG}" "$@"
+			;;
+		serve)
+			info "starting agentbox-serve with config ${CONFIG}"
+			exec agentbox-serve run --config "${CONFIG}" "$@"
+			;;
+		*)
+			die "unknown AGENTBOX_RUNNER=${runner}; expected cc-connect or serve"
+			;;
+	esac
 }
 
 main "$@"

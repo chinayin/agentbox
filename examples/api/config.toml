@@ -1,0 +1,35 @@
+# API / A2A instance declaration, mounted read-only at /agent/config.toml.
+# Safe to commit: secrets use ${PLACEHOLDER} resolved from env_file.
+# Note: agentbox-serve maps keys through gox/config (no underscores in keys).
+
+[server]
+http = ":8080"
+publicurl = "http://127.0.0.1:8080"
+token = "${API_TOKEN}"
+
+[log]
+level = "info"
+format = "json"
+output = "stdout"
+
+[agent]
+name = "api-agent"
+description = "Standalone HTTP/SSE/WebSocket and A2A v1.0 AgentBox instance"
+workdir = "${WORK_DIR}"
+binary = "claude"
+# Switch to bypassPermissions only together with /etc/claude-code/managed-settings.json deny rules.
+permissionmode = "acceptEdits"
+allowedtools = ["Read", "Glob", "Grep"]
+maxconcurrency = 4
+maxbudgetusd = 2.0
+timeoutseconds = 300
+
+[[agent.skills]]
+id = "code_review"
+name = "Code Review"
+description = "Inspect workspace files and return structured findings"
+tags = ["review", "diagnostics"]
+
+[a2a]
+maxhops = 3
+peers = []

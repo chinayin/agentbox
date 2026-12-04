@@ -259,6 +259,17 @@ out="$(run_entry "$TMP/i1" AGENTBOX_PRECHECK=0)"; rc=$?
 out="$(env -i PATH="$BASE_PATH" HOME="$TMP" bash "$ENTRY" true 2>&1)"; rc=$?
 [ $rc -eq 0 ] && ok "command mode runs no prechecks" || bad "command mode runs no prechecks" "rc=$rc / $out"
 
+# runner dispatch: serve runs prechecks and execs agentbox-serve run --config ...; unknown exits 2
+printf '#!/bin/sh\necho "agentbox-serve $*"\nexit 0\n' > "$TMP/bin/agentbox-serve"
+chmod +x "$TMP/bin/agentbox-serve"
+out="$(run_entry "$TMP/i1" AGENTBOX_RUNNER=serve FEISHU_APP_ID=x)"; rc=$?
+[ $rc -eq 0 ] && grep -q "agentbox-serve run --config $TMP/i1/config.toml --stub" <<<"$out" \
+	&& ok "AGENTBOX_RUNNER=serve runs prechecks and dispatches to agentbox-serve run" \
+	|| bad "AGENTBOX_RUNNER=serve runs prechecks and dispatches to agentbox-serve run" "rc=$rc / $out"
+out="$(run_entry "$TMP/i1" AGENTBOX_RUNNER=bogus FEISHU_APP_ID=x)"; rc=$?
+[ $rc -eq 2 ] && grep -q "unknown AGENTBOX_RUNNER=bogus" <<<"$out" \
+	&& ok "unknown AGENTBOX_RUNNER exits 2" || bad "unknown AGENTBOX_RUNNER exits 2" "rc=$rc / $out"
+
 # cn profile fills unset variables only; global exports nothing
 mkdir -p "$TMP/prof"; printf '# c\nFOO_PROXY=https://cn.example\nBAR=b\n' > "$TMP/prof/cn.env"
 out="$(env -i PATH="$BASE_PATH" HOME="$TMP" AGENTBOX_PROFILE=cn BAR=mine \

@@ -13,7 +13,7 @@
 | 云厂商 CLI | aws-cli、aliyun-cli、volcengine-cli（`ve`）、tccli、cloudflared | `aqua:`，aliyun-cli 与 volcengine-cli 为 `github:`，tccli 为 `pipx:` |
 | 代码托管 CLI | gh、glab | `aqua:`，glab 为 `gitlab:` |
 | 通用工具 | ripgrep、fd、jq、uv、bats、shellcheck、yamlfmt、direnv、pnpm、betterleaks | `aqua:` |
-| 桥接器 | cc-connect | `github:` |
+| 桥接器与 API 薄层 | cc-connect、agentbox-serve | `github:` |
 | agent（每个一份覆盖层） | claude-code（`mise.claude.toml`）、pi（`mise.pi.toml`） | `aqua:` |
 
 清单以 `mise.toml` 与各 `mise.<agent>.toml` 为准，本表只说明分组。公共工具链里不出现任何 agent CLI，`test.sh` 盯着这一点。backend 取舍：`core:` 与 `aqua:` 优先，aqua registry 带资产定义与上游校验和；不在 registry 的才用 `github:` / `gitlab:`，mise 按 OS/架构自动挑资产，挑错了再用 `asset_pattern` 点名；包内二进制带版本号的加 `rename_exe`（cc-connect）。只以 Python 包发行、没有二进制的工具才用 `pipx:`（目前只有 tccli，腾讯云 CLI 的 GitHub Release 停在 2018 年），mise 用工具链里的 uv 和 python 装进独立 venv；代价见 §3。短名（`glab`、`claude-code`）只是 registry 别名，配置里一律写完整 backend。
